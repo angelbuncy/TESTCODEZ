@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum ML & QIP Research Matrix 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #0b0e14;
+            --glass-bg: rgba(23, 27, 34, 0.8);
+            --accent-blue: #4cc9f0;
+            --accent-purple: #7209b7;
+            --text-main: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border-glow: rgba(76, 201, 240, 0.2);
+            --card-gradient: linear-gradient(145deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.8));
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .header-meta { font-size: 0.8rem; color: var(--text-dim); }
+
+        /* --- Main Layout --- */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* --- Dashboard Sidebar --- */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: calc(100vh - 140px);
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-blue);
+        }
+
+        #search {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        #search:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 15px var(--border-glow); }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 12px 15px;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-btn:hover { background: rgba(76, 201, 240, 0.1); color: white; }
+        .filter-btn.active { background: var(--accent-blue); color: black; font-weight: 600; }
+
+        /* --- Research Table --- */
+        .content-area { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            border-bottom: 2px solid var(--border-glow);
+        }
+
+        tbody tr {
+            background: var(--card-gradient);
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        tbody tr:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            background: linear-gradient(145deg, rgba(45, 55, 72, 0.6), rgba(26, 32, 44, 0.9));
+        }
+
+        td {
+            padding: 1.25rem 1rem;
+            vertical-align: top;
+            border: 1px solid transparent;
+        }
+
+        td:first-child { border-radius: 12px 0 0 12px; color: var(--accent-blue); font-weight: bold; width: 50px; }
+        td:last-child { border-radius: 0 12px 12px 0; }
+
+        .title-cell { font-weight: 700; color: white; min-width: 180px; }
+        
+        .abstract-text { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 8px; }
+
+        .kw-container { display: flex; flex-wrap: wrap; gap: 5px; }
+        .kw { 
+            font-size: 0.7rem; 
+            padding: 2px 8px; 
+            background: rgba(76, 201, 240, 0.15); 
+            border: 1px solid var(--accent-blue);
+            border-radius: 4px;
+            color: var(--accent-blue);
+        }
+
+        .tech-box {
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+        }
+
+        .label { font-size: 0.65rem; color: var(--accent-purple); font-weight: 800; text-transform: uppercase; display: block; }
+
+        .metric-list { list-style: none; font-size: 0.8rem; }
+        .metric-list li::before { content: "▹ "; color: var(--accent-blue); }
+
+        .results-text { 
+            font-size: 0.85rem; 
+            color: #10b981; 
+            font-weight: 500;
+            border-left: 2px solid #10b981;
+            padding-left: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { position: static; height: auto; margin-bottom: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">
+        <h1><i class="fa-solid fa-atom"></i> QUANTUM RESEARCH CORE</h1>
+    </div>
+    <div class="header-meta" id="count">Showing 35 Analysis Files</div>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search" placeholder="Search parameters..." oninput="render()">
+        </div>
+        
+        <div class="filter-group">
+            <button class="filter-btn active" onclick="setFilter('all', this)">
+                <i class="fa-solid fa-layer-group"></i> All Research
+            </button>
+            <button class="filter-btn" onclick="setFilter('medical', this)">
+                <i class="fa-solid fa-dna"></i> Medical & Vision
+            </button>
+            <button class="filter-btn" onclick="setFilter('hardware', this)">
+                <i class="fa-solid fa-microchip"></i> Hardware Hub
+            </button>
+            <button class="filter-btn" onclick="setFilter('survey', this)">
+                <i class="fa-solid fa-book-open"></i> Theory & Survey
+            </button>
+        </div>
+    </aside>
+
+    <main class="content-area">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Research Paper</th>
+                    <th>Analysis & Keywords</th>
+                    <th>Tech & Datasets</th>
+                    <th>Evaluation</th>
+                    <th>Core Results</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+        <div id="no-res" style="display:none; text-align:center; padding: 5rem;">
+            <i class="fa-solid fa-ghost fa-3x" style="color:var(--accent-purple)"></i>
+            <p style="margin-top:1rem; color:var(--text-dim)">No data matches your query in the 2026 database.</p>
+        </div>
+    </main>
+</div>
+
+<script>
+// Data remains unchanged as requested
+const papers = [
+  {n:1, title:"Train on classical, deploy on quantum: scaling QML to 1k qubits", tags:["hardware"],
+   abstract:"Proposes a hybrid training paradigm where classical simulators train variational circuits that are then deployed on real quantum processors.",
+   keywords:["VQC","Hybrid training","Scalability"],
+   quantum:["VQC","1000-qubit QPU"],ml:["Hybrid QML","Gradient-free"],dataset:["Synthetic benchmark"],
+   metrics:["Circuit fidelity","Training loss","Qubit scaling"],
+   results:"Achieves <5% accuracy drop at 1024 qubits. 10× speedup on inference."},
+
+  {n:2, title:"Dynamarq: Benchmarking Framework for Dynamic Quantum Circuits", tags:["hardware"],
+   abstract:"Introduces a standardized benchmarking suite for dynamic (mid-circuit measurement) quantum circuits.",
+   keywords:["Benchmarking","Dynamic circuits","Gate fidelity"],
+   quantum:["Dynamic circuits","Ion-trap QPU"],ml:["Performance analysis"],dataset:["Randomized benchmarks"],
+   metrics:["Gate fidelity (%)","Reset error rate","T1/T2 time"],
+   results:"<0.1% reset error on leading superconducting QPUs."},
+
+  {n:3, title:"Quantum Neural Networks in MRI: Advancing Diagnostic Precision", tags:["medical"],
+   abstract:"Applies QCNNs with amplitude encoding to MRI scans for tumour segmentation and classification.",
+   keywords:["QCNN","MRI","Amplitude encoding"],
+   quantum:["QCNN","PennyLane"],ml:["U-Net","Transfer learning"],dataset:["BraTS 2024","TCIA MRI"],
+   metrics:["Dice score","Sensitivity","AUC-ROC"],
+   results:"Dice score 0.87 (Hybrid) vs 0.85 (Classical)."},
+
+  {n:4, title:"IQPopt: Fast optimization of IQP circuits in JAX", tags:["hardware"],
+   abstract:"Presents IQPopt, a JAX-native library for fast gradient computation over IQP circuits.",
+   keywords:["IQP circuits","JAX","Optimization"],
+   quantum:["IQP circuits","Clifford gates"],ml:["JAX autodiff"],dataset:["Random IQP circuits"],
+   metrics:["Gradient compute time","Memory footprint"],
+   results:"100× faster gradient computation vs Qiskit simulator."},
+
+  {n:5, title:"TurboQuant: Extreme Compression for QML Models", tags:["survey"],
+   abstract:"Proposes a post-training quantization scheme for quantum circuit parameters, reducing precision.",
+   keywords:["Compression","Quantization","NISQ efficiency"],
+   quantum:["Parameterized circuits"],ml:["Post-training quantization"],dataset:["MNIST (encoded)"],
+   metrics:["Compression ratio","Accuracy drop (%)"],
+   results:"8× compression with <1% accuracy drop on MNIST."},
+
+  {n:6, title:"Quantum-Enhanced MRI Analysis (QANN) for Compression", tags:["medical"],
+   abstract:"Designs a quantum-assisted neural network that uses hybrid layers for lossy compression of MRI scans.",
+   keywords:["QANN","MRI compression","Superposition"],
+   quantum:["QANN","Amplitude encoding"],ml:["Autoencoder"],dataset:["ADNI MRI dataset"],
+   metrics:["PSNR (dB)","SSIM","Reconstruction"],
+   results:"PSNR 42.3 dB at 16:1 compression. Outperforms JPEG2000."},
+
+  {n:8, title:"Quantum Computing Meets Deep Learning: QCNN Model", tags:["medical"],
+   abstract:"Proposes a full QCNN architecture for image classification, with quantum convolution layers.",
+   keywords:["QCNN","Classification","Parameterized gates"],
+   quantum:["QCNN","Angle encoding"],ml:["CNN","Softmax head"],dataset:["Fashion-MNIST"],
+   metrics:["Test accuracy (%)","Parameter count"],
+   results:"92.4% on MNIST with 5× fewer parameters than CNN."},
+
+  {n:15, title:"Scaling Generative QML to Photonic Hardware", tags:["hardware"],
+   abstract:"Scales quantum generative models to Xanadu's photonic QPU using continuous-variable encoding.",
+   keywords:["Photonic QPU","Born machine","CV-QML"],
+   quantum:["Xanadu X8","Gaussian boson sampling"],ml:["Q-GAN","Born machine"],dataset:["CelebA","MNIST"],
+   metrics:["FID score","Sample fidelity"],
+   results:"FID 18.3 on MNIST. First photonic model at 64-qumode scale."},
+
+  {n:16, title:"Quantum Machine Learning for Climate Modelling (QCNN)", tags:["medical"],
+   abstract:"Applies QCNN layers to classify extreme weather events from satellite imagery.",
+   keywords:["Climate ML","Satellite imagery","QCNN"],
+   quantum:["QCNN","Angle encoding"],ml:["Multi-spectral classification"],dataset:["GOES-16 satellite"],
+   metrics:["F1-score","Energy per prediction"],
+   results:"F1 0.91 cyclone detection. 40% lower energy per prediction."},
+
+  {n:19, title:"Quantum GANs for Synthetic Medical Image Generation", tags:["medical"],
+   abstract:"Trains a quantum GAN to synthesize realistic MRI and CT scan patches, addressing data scarcity.",
+   keywords:["QGAN","Synthetic data","MRI generation"],
+   quantum:["QGAN","PQC generator"],ml:["GAN","Data augmentation"],dataset:["NIH ChestX-ray14"],
+   metrics:["FID score","Radiologist Turing test"],
+   results:"FID 22.1. Downstream accuracy +4.8% with augmentation."},
+
+  {n:21, title:"Edge Detection in Quantum Images using Improved Sobel", tags:["medical"],
+   abstract:"Proposes a quantum circuit implementation of an improved Sobel operator for edge detection.",
+   keywords:["Quantum image","Sobel operator","Edge detection"],
+   quantum:["NEQR","FRQI","Quantum Sobel"],ml:["Computer vision"],dataset:["USC-SIPI dataset"],
+   metrics:["Edge accuracy","Circuit depth"],
+   results:"Edge accuracy 94.2% vs 91.7% classical."},
+
+  {n:23, title:"Parametrized Quantum Circuits for MRI Diagnostic Precision", tags:["medical"],
+   abstract:"Clinical study validating VQC-based classifiers for differentiating lesions in breast MRI.",
+   keywords:["VQC","Breast MRI","Clinical validation"],
+   quantum:["VQC","Amplitude encoding"],ml:["Binary classification"],dataset:["Prospective cohort (n=420)"],
+   metrics:["AUC-ROC","Sensitivity","Specificity"],
+   results:"AUC 0.93. Outperforms radiologist baseline (0.88)."},
+
+  {n:30, title:"Benchmarking QML on India's 'Indus' 25-qubit Processor", tags:["hardware"],
+   abstract:"First systematic QML benchmarking study on QpiAI's Indus 25-qubit superconducting processor.",
+   keywords:["Indus QPU","India quantum","Benchmarking"],
+   quantum:["Indus QPU","Native gate set"],ml:["VQC","Quantum kernel"],dataset:["MNIST (4-class)"],
+   metrics:["Gate fidelity","T1/T2 coherence"],
+   results:"VQC achieves 89.2% on MNIST. Fidelity 99.4% single-qubit."},
+
+  {n:34, title:"Robustness of QCNNs against Adversarial Attacks", tags:["medical"],
+   abstract:"First systematic study of adversarial vulnerability in QCNNs vs classical baselines.",
+   keywords:["Security","Adversarial","FGSM","PGD"],
+   quantum:["QCNN","Noise as defense"],ml:["Adversarial ML","PGD attack"],dataset:["CIFAR-10"],
+   metrics:["Adversarial accuracy (%)","Robustness radius"],
+   results:"QCNNs show 15% higher resilience vs CNNs under FGSM."},
+
+  {n:35, title:"Multi-class Skin Disease Classification via 4-qubit VQC", tags:["medical"],
+   abstract:"Demonstrates practical quantum image processing for dermatology using only 4 qubits.",
+   keywords:["VQC","Skin disease","NISQ","4 qubits"],
+   quantum:["4-qubit VQC","Qiskit Runtime"],ml:["Transfer learning"],dataset:["HAM10000 dermatology"],
+   metrics:["Accuracy (%)","Macro F1"],
+   results:"78.3% accuracy on 7-class task using 4 qubits."}
+];
+
+let activeFilter = 'all';
+
+function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+}
+
+function render() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const tbody = document.getElementById('tbody');
+    const noRes = document.getElementById('no-res');
+    const countEl = document.getElementById('count');
+    
+    let filtered = papers.filter(p => {
+        const matchFilter = activeFilter === 'all' || p.tags.includes(activeFilter);
+        if (!matchFilter) return false;
+        const searchStr = [p.title, p.abstract, ...p.keywords].join(' ').toLowerCase();
+        return searchStr.includes(q);
+    });
+
+    countEl.textContent = `Showing ${filtered.length} Research Analysis Files`;
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        noRes.style.display = 'block';
+        return;
+    }
+    noRes.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(p => `
+        <tr>
+            <td>${p.n}</td>
+            <td class="title-cell">${p.title}</td>
+            <td>
+                <div class="abstract-text">${p.abstract}</div>
+                <div class="kw-container">${p.keywords.map(k => `<span class="kw">${k}</span>`).join('')}</div>
+            </td>
+            <td>
+                <div class="tech-box"><span class="label">Quantum</span>${p.quantum.join(', ')}</div>
+                <div class="tech-box"><span class="label">ML/Dataset</span>${p.ml.join(', ')} / ${p.dataset.join(', ')}</div>
+            </td>
+            <td>
+                <ul class="metric-list">
+                    ${p.metrics.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+            </td>
+            <td><div class="results-text">${p.results}</div></td>
+        </tr>
+    `).join('');
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect 4 — α-β</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="dot-grid"></div>
+
+  <div class="mac-window" id="app">
+
+    <!-- Title Bar -->
+    <div class="title-bar">
+      <div class="traffic-lights">
+        <span class="tl tl-red"></span>
+        <span class="tl tl-yellow"></span>
+        <span class="tl tl-green"></span>
+      </div>
+      <span class="title-text">connect_four — alpha-beta pruning</span>
+      <span class="badge">v3.0</span>
+    </div>
+
+    <div class="body-wrap">
+
+      <!-- LEFT PANEL -->
+      <aside class="panel">
+
+        <div class="logo-row">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <circle cx="8"  cy="8"  r="6" fill="var(--espresso)"/>
+            <circle cx="24" cy="8"  r="6" fill="var(--matcha)"/>
+            <circle cx="8"  cy="24" r="6" fill="var(--matcha)"/>
+            <circle cx="24" cy="24" r="6" fill="var(--espresso)"/>
+          </svg>
+          <span class="logo-text">C4</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="label">MODE</div>
+        <div class="seg" id="seg-mode">
+          <button class="seg-btn active" data-val="ai" onclick="setMode('ai')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bicon"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            vs AI
+          </button>
+          <button class="seg-btn" data-val="2p" onclick="setMode('2p')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bicon"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 21a6 6 0 0 1 12 0"/><path d="M10 21a6 6 0 0 1 12 0"/></svg>
+            2P
+          </button>
+        </div>
+
+        <div id="ai-section">
+          <div class="label" style="margin-top:12px">DIFFICULTY</div>
+          <div class="seg" id="seg-depth">
+            <button class="seg-btn" data-val="3" onclick="setDepth(3)">Easy</button>
+            <button class="seg-btn active" data-val="5" onclick="setDepth(5)">Med</button>
+            <button class="seg-btn" data-val="7" onclick="setDepth(7)">Hard</button>
+          </div>
+        </div>
+
+        <div class="divider" style="margin-top:12px"></div>
+
+        <!-- P1 Color -->
+        <div class="player-color-row">
+          <div class="pcr-left">
+            <div class="p-dot" id="pdot-1"></div>
+            <span class="p-name">P1</span>
+          </div>
+          <div class="swatches" id="swatches-1">
+            <span class="sw active" style="--c:#7C3A1E" onclick="pickColor(1,'#7C3A1E',this)"></span>
+            <span class="sw" style="--c:#C0392B" onclick="pickColor(1,'#C0392B',this)"></span>
+            <span class="sw" style="--c:#E67E22" onclick="pickColor(1,'#E67E22',this)"></span>
+            <span class="sw" style="--c:#D4AC0D" onclick="pickColor(1,'#D4AC0D',this)"></span>
+            <span class="sw" style="--c:#7B2D8B" onclick="pickColor(1,'#7B2D8B',this)"></span>
+          </div>
+        </div>
+
+        <!-- P2 Color -->
+        <div class="player-color-row" style="margin-top:8px">
+          <div class="pcr-left">
+            <div class="p-dot" id="pdot-2"></div>
+            <span class="p-name" id="p2-label">AI</span>
+          </div>
+          <div class="swatches" id="swatches-2">
+            <span class="sw" style="--c:#1B4D2E" onclick="pickColor(2,'#1B4D2E',this)"></span>
+            <span class="sw active" style="--c:#4A7C59" onclick="pickColor(2,'#4A7C59',this)"></span>
+            <span class="sw" style="--c:#1ABC9C" onclick="pickColor(2,'#1ABC9C',this)"></span>
+            <span class="sw" style="--c:#2980B9" onclick="pickColor(2,'#2980B9',this)"></span>
+            <span class="sw" style="--c:#EC407A" onclick="pickColor(2,'#EC407A',this)"></span>
+          </div>
+        </div>
+
+        <div class="divider" style="margin-top:12px"></div>
+
+        <!-- Score -->
+        <div class="score-row">
+          <div class="score-half">
+            <div class="s-dot" id="sdot-1"></div>
+            <span class="s-name">P1</span>
+            <span class="s-val" id="sv-1">0</span>
+          </div>
+          <span class="s-sep">vs</span>
+          <div class="score-half score-half--right">
+            <span class="s-val" id="sv-2">0</span>
+            <span class="s-name" id="s-p2-name">AI</span>
+            <div class="s-dot" id="sdot-2"></div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="panel-foot">
+          <button class="foot-icon-btn" id="sound-btn" title="Toggle sound" onclick="toggleSound()">
+            <svg id="sound-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+          <button class="foot-ghost-btn" onclick="resetScores()">Reset</button>
+          <button class="foot-primary-btn" onclick="newGame()">New Game</button>
+        </div>
+
+      </aside>
+
+      <!-- GAME AREA -->
+      <main class="game-area">
+
+        <div class="status-strip">
+          <div class="turn-pill">
+            <div class="turn-dot" id="turn-dot"></div>
+            <span class="turn-txt" id="turn-text">Player 1's Turn</span>
+          </div>
+          <div class="ab-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            α-β · depth <span id="depth-label">5</span>
+          </div>
+        </div>
+
+        <!-- Board shell: preview + board + overlays -->
+        <div class="board-shell" id="board-shell">
+
+          <!-- Full-height column click zones (7 transparent vertical strips) -->
+          <div class="col-zones" id="col-zones"></div>
+
+          <!-- Drop preview row -->
+          <div class="preview-row" id="preview-row"></div>
+
+          <!-- Board grid -->
+          <div class="board" id="board"></div>
+
+          <!-- Win/draw overlay -->
+          <div class="win-overlay hidden" id="win-overlay">
+            <div class="win-card">
+              <div class="win-glow" id="win-glow"></div>
+              <svg id="win-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="34" height="34">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <div class="win-title" id="win-title">PLAYER 1 WINS!</div>
+              <div class="win-sub"   id="win-sub">well played</div>
+              <button class="win-btn" onclick="newGame()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 .49-3.05"/>
+                </svg>
+                Play Again
+              </button>
+            </div>
+          </div>
+
+          <!-- AI thinking pill -->
+          <div class="think-bar hidden" id="think-bar">
+            <div class="think-dots"><span></span><span></span><span></span></div>
+            <span class="think-txt">α-β computing…</span>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COA Mini project - Multiplier Simulation (Java Backend)</title>
+    <style>
+        :root{--bg-color:#f0f2f5;--container-bg:#ffffff;--text-color:#333;--primary-color:#007bff;--border-color:#ddd;--output-bg:#f8f9fa;--output-text:#212529;--error-color:#dc3545}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background-color:var(--bg-color);color:var(--text-color);margin:0;padding:20px;display:flex;justify-content:center;align-items:flex-start;min-height:100vh}.container{width:100%;max-width:800px;background-color:var(--container-bg);padding:25px 30px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,.1)}h1{text-align:center;color:var(--primary-color);margin-bottom:25px;border-bottom:2px solid var(--border-color);padding-bottom:15px}form{display:flex;flex-direction:column;gap:20px}.input-group{display:grid;grid-template-columns:1fr 1fr;gap:20px}.input-group div{display:flex;flex-direction:column}label{margin-bottom:8px;font-weight:600}input[type=number]{padding:10px;border:1px solid var(--border-color);border-radius:5px;font-size:1rem;transition:border-color .2s}input[type=number]:focus{outline:none;border-color:var(--primary-color)}.radio-group{border:1px solid var(--border-color);border-radius:5px;padding:15px}.radio-group legend{font-weight:600;padding:0 10px}.radio-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.radio-options label{font-weight:400;display:flex;align-items:center;gap:8px;cursor:pointer}button{padding:12px 20px;background-color:var(--primary-color);color:#fff;border:none;border-radius:5px;font-size:1rem;font-weight:600;cursor:pointer;transition:background-color .2s}button:hover{background-color:#0056b3}#output{margin-top:25px;background-color:var(--output-bg);border:1px solid var(--border-color);border-radius:5px;padding:20px;white-space:pre;overflow-x:auto;font-family:"Courier New",Courier,monospace;font-size:.9rem;line-height:1.5;color:var(--output-text);min-height:100px}.error{color:var(--error-color);font-weight:700;white-space:normal}@media (max-width:600px){.input-group,.radio-options{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>MINI PROJECT - Multiplier Simulation (Java Backend)</h1>
+        <form id="multiplierForm">
+            <fieldset class="radio-group">
+                <legend>Select Simulation Type</legend>
+                <div class="radio-options">
+                    <label><input type="radio" name="sim_type" value="booth_4" checked> 4-Bit Booth (Signed)</label>
+                    <label><input type="radio" name="sim_type" value="array_4"> 4-Bit Array (Unsigned)</label>
+                    <label><input type="radio" name="sim_type" value="booth_8"> 8-Bit Booth (Signed)</label>
+                    <label><input type="radio" name="sim_type" value="array_8"> 8-Bit Array (Unsigned)</label>
+                </div>
+            </fieldset>
+
+            <div class="input-group">
+                <div>
+                    <label for="multiplicand">Multiplicand:</label>
+                    <input type="number" id="multiplicand" required>
+                </div>
+                <div>
+                    <label for="multiplier">Multiplier:</label>
+                    <input type="number" id="multiplier" required>
+                </div>
+            </div>
+
+            <button type="submit">Simulate</button>
+        </form>
+
+        <div id="output"><p>Results will be displayed here.</p></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('multiplierForm');
+        const outputDiv = document.getElementById('output');
+        
+        // This is the URL of your Java server (Javalin)
+        const JAVA_API_URL = 'http://localhost:7070/simulate';
+
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent page reload
+
+            const simType = document.querySelector('input[name="sim_type"]:checked').value;
+            const n1 = parseInt(document.getElementById('multiplicand').value);
+            const n2 = parseInt(document.getElementById('multiplier').value);
+            
+            if (isNaN(n1) || isNaN(n2)) {
+                outputDiv.innerHTML = `<p class="error">Error: Please enter valid integer values for both inputs.</p>`;
+                return;
+            }
+            
+            outputDiv.textContent = 'Simulating... (Calling Java backend)';
+
+            try {
+                // 1. Send the data to the Java server as JSON
+                const response = await fetch(JAVA_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sim_type: simType,
+                        n1: n1,
+                        n2: n2
+                    })
+                });
+
+                // 2. Get the simulation string (or error) back from the server
+                const resultString = await response.text();
+
+                // 3. Check if the server sent an error (e.g., 400 status)
+                if (!response.ok) {
+                    // Server-side error (like validation error)
+                    outputDiv.innerHTML = `<p class="error">${resultString}</p>`;
+                } else {
+                    // Success! Display the result
+                    outputDiv.textContent = resultString;
+                }
+
+            } catch (error) {
+                // Network error (e.g., Java server isn't running)
+                console.error('Fetch error:', error);
+                outputDiv.innerHTML = `<p class="error">Error: Could not connect to the Java backend. Is it running?</p>`;
+            }
+        });
+
+        // Ping the server on load to let the user know if it's ready
+        fetch('http://localhost:7070/')
+            .then(res => {
+                if (res.ok) outputDiv.innerHTML = "<p>Java backend connected. Ready to simulate.</p>";
+            })
+            .catch(err => {
+                outputDiv.innerHTML = "<p class.error>Java backend NOT connected. Please start the Java server.</p>";
+            });
+    </script>
+</body>
+</html>

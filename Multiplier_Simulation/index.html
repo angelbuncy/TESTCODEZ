@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COA Mini project - Multiplier Simulation</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --primary-color: #007bff;
+            --border-color: #ddd;
+            --output-bg: #f8f9fa;
+            --output-text: #212529;
+            --error-color: #dc3545;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .input-group div {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .radio-group {
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 15px;
+        }
+        .radio-group legend {
+            font-weight: 600;
+            padding: 0 10px;
+        }
+        .radio-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .radio-options label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        button {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #output {
+            margin-top: 25px;
+            background-color: var(--output-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 20px;
+            white-space: pre;
+            overflow-x: auto;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--output-text);
+            min-height: 100px;
+        }
+        .error {
+            color: var(--error-color);
+            font-weight: bold;
+        }
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .input-group, .radio-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>MINI PROJECT - Multiplier Simulation</h1>
+        <form id="multiplierForm">
+            <fieldset class="radio-group">
+                <legend>Select Simulation Type</legend>
+                <div class="radio-options">
+                    <label><input type="radio" name="sim_type" value="booth_4" checked> 4-Bit Booth (Signed)</label>
+                    <label><input type="radio" name="sim_type" value="array_4"> 4-Bit Array (Unsigned)</label>
+                    <label><input type="radio" name="sim_type" value="booth_8"> 8-Bit Booth (Signed)</label>
+                    <label><input type="radio" name="sim_type" value="array_8"> 8-Bit Array (Unsigned)</label>
+                </div>
+            </fieldset>
+
+            <div class="input-group">
+                <div>
+                    <label for="multiplicand">Multiplicand:</label>
+                    <input type="number" id="multiplicand" required>
+                </div>
+                <div>
+                    <label for="multiplier">Multiplier:</label>
+                    <input type="number" id="multiplier" required>
+                </div>
+            </div>
+
+            <button type="submit">Simulate</button>
+        </form>
+
+        <div id="output"><p>Results will be displayed here.</p></div>
+    </div>
+
+    <script>
+        // --- Utility Functions ---
+
+        /**
+         * Converts a number to its two's complement binary representation.
+         * @param {number} n - The number to convert.
+         * @param {number} bits - The number of bits for the representation.
+         * @returns {string} The binary string.
+         */
+        function printBinary(n, bits) {
+            if (n >= 0) {
+                return n.toString(2).padStart(bits, '0');
+            } else {
+                // For negative numbers, get the two's complement representation
+                return (n >>> 0).toString(2).slice(-bits);
+            }
+        }
+
+
+        // --- Booth's Algorithm for Signed Multiplication ---
+
+        function boothMultiplier(multiplicand, multiplier, bits) {
+            let accumulator = 0;
+            let q_minus_1 = 0;
+            let m = multiplicand;
+            let q = multiplier;
+            
+            let output = `--- Booth's Algorithm Simulation (${bits}-bit) ---\n`;
+            output += `M (Multiplicand) = ${m} = ${printBinary(m, bits)}\n`;
+            output += `Q (Multiplier)   = ${q} = ${printBinary(q, bits)}\n\n`;
+
+            output += `Cycle | Accumulator (A) | Multiplier (Q)  | Q-1 | Operation\n`;
+            output += `------|-----------------|-----------------|-----|----------------\n`;
+
+            // Initial state
+            output += `  0   | ${printBinary(accumulator, bits)} | ${printBinary(q, bits)} |  ${q_minus_1}  | Initialization\n`;
+
+            for (let i = 0; i < bits; i++) {
+                let operationStr = "No op";
+                const q_lsb = q & 1;
+
+                // Step 1: Check the last two bits (q_lsb and q_minus_1)
+                if (q_lsb === 1 && q_minus_1 === 0) {
+                    // Case 10: A = A - M
+                    accumulator -= m;
+                    operationStr = "A = A - M";
+                } else if (q_lsb === 0 && q_minus_1 === 1) {
+                    // Case 01: A = A + M
+                    accumulator += m;
+                    operationStr = "A = A + M";
+                }
+
+                // Step 2: Arithmetic Right Shift
+                // The new Q-1 is the LSB of the current Q
+                q_minus_1 = q & 1; 
+
+                // Shift Q to the right, and bring in the LSB of A as the new MSB of Q
+                // Note: >>> is an unsigned shift, which is what we want for the multiplier part
+                q = (q >>> 1) | ((accumulator & 1) << (bits - 1));
+
+                // Arithmetically shift A (>> preserves the sign bit)
+                accumulator = accumulator >> 1;
+
+                // Print current state
+                output += `  ${i + 1}   | ${printBinary(accumulator, bits)} | ${printBinary(q, bits)} |  ${q_minus_1}  | ${operationStr.padEnd(9, ' ')} -> Shift\n`;
+            }
+            
+            // The final result is in the combined A and Q registers
+            // Mask q to handle potential negative values correctly in JS bitwise operations
+            const q_masked = q & ((1 << bits) - 1);
+            const finalResult = (accumulator << bits) | q_masked;
+
+            output += `------|-----------------|-----------------|-----|----------------\n`;
+            output += `Final Result (A, Q) = ${printBinary(accumulator, bits)} ${printBinary(q, bits)}\n`;
+            output += `Decimal Result = ${finalResult}\n`;
+            output += `Total Cycles: ${bits}`;
+            
+            return output;
+        }
+
+
+        // --- Array Multiplier for Unsigned Multiplication ---
+
+        function arrayMultiplier(multiplicand, multiplier, bits) {
+            const partialProducts = [];
+            let result = 0;
+
+            let output = `--- Array Multiplier Simulation (${bits}-bit) ---\n`;
+            output += `Multiplicand = ${multiplicand} = ${printBinary(multiplicand, bits)}\n`;
+            output += `Multiplier   = ${multiplier} = ${printBinary(multiplier, bits)}\n\n`;
+
+            output += "Step 1: Generating Partial Products (using AND gates)\n";
+            for (let i = 0; i < bits; i++) {
+                let pp = 0;
+                // Check the i-th bit of the multiplier
+                if ((multiplier >> i) & 1) {
+                    // If bit is 1, partial product is multiplicand shifted left
+                    pp = multiplicand << i;
+                }
+                partialProducts.push(pp);
+                output += `Partial Product ${i}: ${printBinary(pp, bits * 2)}\n`;
+            }
+
+            output += "\nStep 2: Summing Partial Products (using Adders)\n";
+            for (const pp of partialProducts) {
+                result += pp;
+            }
+
+            output += `\nFinal Result = ${printBinary(result, bits * 2)}\n`;
+            output += `Decimal Result = ${result}\n`;
+            
+            output += "\n--- Hardware Requirement Estimation ---\n";
+            output += `AND Gates: ${bits} * ${bits} = ${bits * bits}\n`;
+            output += `Half Adders: ${bits}\n`;
+            output += `Full Adders: ${bits} * (${bits} - 2) = ${bits * (bits - 2)}\n`;
+            output += `Execution Cycles: 1 (combinational logic)`;
+            
+            return output;
+        }
+
+        // --- Main Driver Logic ---
+
+        const form = document.getElementById('multiplierForm');
+        const outputDiv = document.getElementById('output');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent page reload
+
+            const simType = document.querySelector('input[name="sim_type"]:checked').value;
+            const n1 = parseInt(document.getElementById('multiplicand').value);
+            const n2 = parseInt(document.getElementById('multiplier').value);
+            
+            if (isNaN(n1) || isNaN(n2)) {
+                outputDiv.innerHTML = `<p class="error">Error: Please enter valid integer values for both inputs.</p>`;
+                return;
+            }
+
+            let resultText = '';
+            let bits, min, max, type, isSigned;
+
+            switch (simType) {
+                case 'booth_4':
+                    bits = 4; min = -8; max = 7; isSigned = true; type = 'booth';
+                    break;
+                case 'array_4':
+                    bits = 4; min = 0; max = 15; isSigned = false; type = 'array';
+                    break;
+                case 'booth_8':
+                    bits = 8; min = -128; max = 127; isSigned = true; type = 'booth';
+                    break;
+                case 'array_8':
+                    bits = 8; min = 0; max = 255; isSigned = false; type = 'array';
+                    break;
+            }
+
+            // Validate input range
+            if (n1 < min || n1 > max || n2 < min || n2 > max) {
+                const rangeType = isSigned ? "signed" : "unsigned";
+                resultText = `<p class="error">Error: Input out of ${bits}-bit ${rangeType} range [${min}, ${max}].</p>`;
+            } else {
+                if (type === 'booth') {
+                    resultText = boothMultiplier(n1, n2, bits);
+                } else {
+                    resultText = arrayMultiplier(n1, n2, bits);
+                }
+            }
+
+            outputDiv.textContent = resultText;
+        });
+    </script>
+</body>
+</html>
